@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Um em um Milhão — Mergulho até o Núcleo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-bleed living Ocean -> Core -> Secret Monkey canvas -->
+  <canvas id="dive-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-layer">
+    <!-- Minimal Transparent Topbar -->
+    <header class="topbar">
+      <button id="btn-home" class="brand" type="button" title="Voltar ao início">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">Um em um Milhão</span>
+      </button>
+
+      <div id="hud-stats" class="hud-center hidden" aria-live="polite">
+        <span class="hud-item"><strong id="hud-score" class="tabular">0</strong> pts</span>
+        <span id="hud-combo-wrap" class="hud-item hud-combo hidden"><strong id="hud-combo" class="tabular">1x</strong></span>
+        <span class="hud-item"><span id="hud-progress-label" class="sr-only">Progresso</span><strong id="hud-progress" class="tabular">0/5</strong></span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-zen" class="glass-icon-btn" type="button" aria-pressed="false" title="Alternar modo sem tempo">
+          <svg id="zen-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2 2"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+          <span id="zen-label" class="btn-label">Tempo</span>
+        </button>
+
+        <button id="btn-mute" class="glass-icon-btn" type="button" aria-pressed="false" title="Ativar ou silenciar sons">
+          <svg id="mute-svg-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="mute-svg-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Som</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TITLE SCREEN: Ultra-clean minimal entry with only "Começar mergulho" -->
+    <main id="view-menu" class="menu-view title-only">
+      <div class="title-spacer" aria-hidden="true"></div>
+      <div class="menu-hero">
+        <div class="menu-meta-strip">
+          <span>Recorde <strong id="rec-best" class="tabular">0</strong> pts</span>
+          <span class="meta-sep" aria-hidden="true"></span>
+          <span id="rec-secret" class="secret-status">Nível secreto: ???</span>
+        </div>
+
+        <h1 class="menu-title">Um em um Milhão</h1>
+        <p class="menu-subtitle">
+          Dê as respostas mais raras sem repetir. Quanto mais única for a palavra, mais fundo você mergulha.
+        </p>
+
+        <div class="menu-cta-row">
+          <button id="btn-start-story" class="cta-pill cta-hero" type="button">
+            Começar mergulho
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- INTRO CUTSCENE OVERLAY: Monkey leaps into the sea -> Submarine launches to help! -->
+    <section id="view-intro" class="intro-view hidden" aria-live="polite">
+      <div class="intro-bottom-bar">
+        <p id="intro-caption" class="intro-caption">Ops! Nosso macaco pulou no mar...</p>
+        <button id="btn-skip-intro" class="subtle-link-btn intro-skip-btn" type="button">Pular</button>
+      </div>
+    </section>
+
+    <!-- GAME OPTIONS / SETUP VIEW: Opens right after the rescue cutscene! -->
+    <main id="view-setup" class="setup-view hidden">
+      <div class="setup-spacer" aria-hidden="true"></div>
+      <div class="setup-header">
+        <h2 class="setup-title">Escolha como vamos resgatar o macaco</h2>
+        <div class="segmented-control" role="radiogroup" aria-label="Modo de jogo">
+          <button id="mode-challenge" class="seg-btn active" type="button" data-mode="challenge" aria-checked="true">
+            Desafio (5 respostas)
+          </button>
+          <button id="mode-survival" class="seg-btn" type="button" data-mode="survival" aria-checked="false">
+            Sobrevivência (3 vidas)
+          </button>
+        </div>
+
+        <div class="setup-cta-row">
+          <button id="btn-quick-play" class="cta-pill" type="button">
+            Mergulhar em tema aleatório
+          </button>
+        </div>
+      </div>
+
+      <section class="themes-shelf" aria-label="Escolha uma temática">
+        <div class="themes-shelf-head">
+          <p class="themes-caption" id="themes-caption">Ou escolha entre 32 temáticas</p>
+          <div class="theme-search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="theme-search" class="sr-only">Filtrar temáticas</label>
+            <input id="theme-search" type="search" placeholder="Filtrar tema..." autocomplete="off" />
+          </div>
+        </div>
+        <div id="theme-grid" class="theme-pills"></div>
+      </section>
+    </main>
+
+    <!-- GAMEPLAY VIEW: Floating cleanly over full-screen diving world -->
+    <main id="view-game" class="game-view hidden">
+      <!-- Dedicated open visual stage for the Bathyscaphe, Earth's Core & Secret Monkey -->
+      <div class="visual-stage-spacer" aria-hidden="true"></div>
+
+      <div id="stage-cluster" class="stage-cluster" data-zone="surface">
+        <div class="theme-chip-row">
+          <span class="theme-pill-active">
+            <span id="game-theme-emoji" aria-hidden="true">🌍</span>
+            <span id="game-theme-title">Países do Mundo</span>
+          </span>
+          <button id="btn-swap-theme" class="subtle-link-btn" type="button" title="Sortear outro tema">
+            Trocar tema
+          </button>
+        </div>
+
+        <!-- Sculptural Crowd Counter floating over the water -->
+        <div class="counter-hero">
+          <div class="depth-line">
+            <span id="zone-badge" class="zone-pill">Superfície</span>
+            <span id="depth-readout" class="depth-value tabular">0 m</span>
+          </div>
+
+          <div class="counter-value-wrap">
+            <span id="crowd-counter" class="crowd-number tabular">1.000.000</span>
+          </div>
+          <p class="crowd-caption">de 1.000.000 pessoas pensariam nisso</p>
+        </div>
+
+        <p id="feedback-message" class="feedback-line" aria-live="polite">
+          Cite um país que quase ninguém lembraria. Sem repetir!
+        </p>
+
+        <!-- Clean Frosted Pill Input -->
+        <form id="answer-form" class="pill-form" autocomplete="off">
+          <div id="input-pill" class="input-pill">
+            <label for="answer-input" class="sr-only">Sua resposta</label>
+            <input
+              id="answer-input"
+              type="text"
+              placeholder="Digite sua resposta..."
+              maxlength="48"
+              spellcheck="false"
+              autocomplete="off"
+            />
+            <button id="btn-submit" class="pill-submit-btn" type="submit" aria-label="Enviar resposta">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div id="timer-track" class="timer-track" aria-hidden="true">
+            <div id="timer-bar" class="timer-bar"></div>
+          </div>
+
+          <div class="form-meta">
+            <span id="timer-text" class="tabular">20s restantes</span>
+            <span id="lives-text" class="lives-text"></span>
+            <button id="btn-end-early" class="subtle-link-btn" type="button">Encerrar</button>
+          </div>
+        </form>
+
+        <!-- Whisper-clean used answers strip -->
+        <div id="used-list" class="used-chips" aria-label="Respostas já enviadas"></div>
+      </div>
+
+      <!-- Minimal Right-Edge Depth Rail (inspired by Neal.fun's Deep Sea) -->
+      <aside class="depth-rail-wrap" aria-label="Régua de profundidade">
+        <div class="depth-rail-track" aria-hidden="true">
+          <div id="depth-rail-fill" class="depth-rail-fill"></div>
+          <div id="depth-rail-marker" class="depth-rail-marker"></div>
+        </div>
+        <ol id="depth-ruler" class="depth-ruler"></ol>
+      </aside>
+    </main>
+
+    <!-- VICTORY CUTSCENE OVERLAY: Rescue Monkey -> Ascend to Surface -> Next Theme! -->
+    <section id="view-victory" class="victory-view hidden" aria-live="polite">
+      <div class="victory-banner">
+        <span id="victory-badge" class="victory-badge">Resgate em andamento</span>
+        <h2 id="victory-title" class="victory-title">Você encontrou o macaco!</h2>
+        <p id="victory-caption" class="victory-caption">Subindo a bordo do submarino...</p>
+        <div class="victory-actions">
+          <button id="btn-victory-next" class="cta-pill" type="button">Próximo tema agora</button>
+          <button id="btn-victory-options" class="subtle-link-btn intro-skip-btn" type="button">Escolher tema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEFEAT CUTSCENE OVERLAY: Stays open showing saving words until player chooses next theme! -->
+    <section id="view-defeat" class="victory-view hidden" aria-live="polite">
+      <div class="victory-banner defeat-banner">
+        <span id="defeat-badge" class="victory-badge defeat-badge">Missão falhou</span>
+        <h2 id="defeat-title" class="victory-title">Oh não... o macaco não resistiu!</h2>
+        <p id="defeat-caption" class="victory-caption">Palavras 1 em 1.000.000 que teriam salvado o macaco:</p>
+        <div id="defeat-pearls" class="defeat-pearls" aria-label="Palavras que salvariam o macaco"></div>
+        <div class="victory-actions">
+          <button id="btn-defeat-next" class="cta-pill" type="button">Ir para outro tema</button>
+          <button id="btn-defeat-replay" class="glass-btn defeat-replay-btn" type="button">Tentar de novo</button>
+          <button id="btn-defeat-options" class="subtle-link-btn intro-skip-btn" type="button">Escolher tema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SHEET: Calm Frosted Glass Modal -->
+    <section id="view-summary" class="summary-view hidden" aria-live="polite">
+      <div class="summary-sheet">
+        <div class="summary-top">
+          <div>
+            <span id="summary-badge" class="summary-pill">Fim do mergulho</span>
+            <h2 id="summary-title">Países do Mundo</h2>
+          </div>
+          <div class="summary-score-col">
+            <span class="summary-label">Pontuação</span>
+            <strong id="summary-score" class="summary-score tabular">0 pts</strong>
+          </div>
+        </div>
+
+        <div id="summary-monkey-banner" class="monkey-callout hidden">
+          <span class="monkey-icon" aria-hidden="true">🐒👑</span>
+          <div>
+            <strong>Nível Secreto alcançado!</strong>
+            <p>Você acertou 1 em 1.000.000 exato e encontrou o Macaco Secreto além do Núcleo da Terra.</p>
+          </div>
+        </div>
+
+        <div class="summary-metrics">
+          <div class="metric-cell">
+            <span class="summary-label">Mais rara</span>
+            <strong id="summary-rarest">—</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="summary-label">Profundidade máxima</span>
+            <strong id="summary-deepest">—</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="summary-label">Recorde do modo</span>
+            <strong id="summary-best" class="tabular">0 pts</strong>
+          </div>
+        </div>
+
+        <div class="summary-lists">
+          <div class="summary-col">
+            <h3>Suas respostas</h3>
+            <ul id="summary-answers" class="clean-list"></ul>
+          </div>
+          <div class="summary-col">
+            <h3>Pérolas que ninguém lembrou</h3>
+            <ul id="summary-pearls" class="clean-list"></ul>
+          </div>
+        </div>
+
+        <div class="summary-footer">
+          <button id="btn-replay" class="cta-pill" type="button">Jogar de novo</button>
+          <button id="btn-next-random" class="glass-btn" type="button">Próximo tema</button>
+          <button id="btn-back-menu" class="subtle-link-btn" type="button">Opções de jogo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts loaded in dependency order (works cleanly on both file:// and http://) -->
+  <script defer src="src/engine.js"></script>
+  <script defer src="src/data/themes-part1.js"></script>
+  <script defer src="src/data/themes-part2.js"></script>
+  <script defer src="src/data/themes-part3.js"></script>
+  <script defer src="src/data/themes-part4.js"></script>
+  <script defer src="src/data/themes-index.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/storage.js"></script>
+  <script defer src="src/dive.js"></script>
+  <script defer src="src/app.js"></script>
+</body>
+</html>
